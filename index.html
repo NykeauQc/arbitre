@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARBITRE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ARBITRE</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f30;--panel2:#1c2940;--line:#30405a;--txt:#f4f7fb;--muted:#aab6c8;--accent:#efb84d;--red:#e76b6b;--green:#62c69b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));max-width:850px;margin-inline:auto}
+header{padding:20px 4px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:26px;letter-spacing:3px;margin:0}header small{color:var(--muted)}nav{display:flex;gap:7px;overflow:auto;padding:8px 0 14px;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{white-space:nowrap}.tab{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 13px}.tab.active{background:var(--accent);color:#18202b;border-color:var(--accent);font-weight:700}
+section{display:none}section.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 13px}.card h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}input,select,textarea{width:100%;background:#0d1727;border:1px solid var(--line);border-radius:9px;color:var(--txt);padding:11px;font:inherit;min-width:0}textarea{min-height:75px;resize:vertical}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 13px;background:var(--accent);color:#18202b;font-weight:700}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#572c36;color:#ffe8eb}button.small{padding:7px 10px;font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.muted{color:var(--muted);font-size:13px}.score{display:flex;align-items:center;justify-content:space-around;text-align:center;gap:10px}.score strong{display:block;font-size:38px}.score button{padding:8px 12px}.rowitem{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0}.rowitem:first-child{border-top:0}.pill{font-size:12px;color:#18202b;background:var(--accent);padding:4px 8px;border-radius:20px}.impro{padding:11px;background:var(--panel2);border-radius:10px;margin:8px 0}.impro strong{display:block}.impro .meta{font-size:12px;color:var(--muted);margin:4px 0 8px}.timer{text-align:center;font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;margin:8px}.empty{color:var(--muted);padding:12px 0}.stats{display:flex;gap:8px;flex-wrap:wrap}.stats span{background:var(--panel2);padding:8px 10px;border-radius:9px;font-size:13px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.score strong{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div><h1>ARBITRE</h1><small>Outil personnel d'arbitrage</small></div><span class="pill">BÊTA 1.0</span></header>
+<nav>
+<button class="tab active" data-tab="match">Match</button><button class="tab" data-tab="pacing">Pacing</button><button class="tab" data-tab="penalties">Pénalités</button><button class="tab" data-tab="archive">Archives</button>
+</nav>
+<section id="match" class="active">
+<div class="card"><h2>Informations du match</h2><div class="grid">
+<div><label>Équipe A</label><input id="teamA" placeholder="Équipe A"></div><div><label>Équipe B</label><input id="teamB" placeholder="Équipe B"></div>
+<div><label>Date</label><input id="matchDate" type="date"></div><div><label>Lieu</label><input id="venue" placeholder="Lieu du match"></div>
+<div class="full"><label>Joueurs (séparés par des virgules) — équipe A</label><input id="playersA" placeholder="Joueur 1, Joueur 2"></div>
+<div class="full"><label>Joueurs — équipe B</label><input id="playersB" placeholder="Joueur 1, Joueur 2"></div>
+</div><div class="actions"><button id="newMatch" class="secondary">Nouveau match</button><button id="saveMatch">Enregistrer</button></div></div>
+<div class="card"><h2>Pointage</h2><div class="score"><div><div id="labelA">Équipe A</div><strong id="scoreA">0</strong><button class="small" onclick="changeScore('A',1)">+1</button> <button class="small secondary" onclick="changeScore('A',-1)">−1</button></div><div style="font-size:22px">—</div><div><div id="labelB">Équipe B</div><strong id="scoreB">0</strong><button class="small" onclick="changeScore('B',1)">+1</button> <button class="small secondary" onclick="changeScore('B',-1)">−1</button></div></div></div>
+<div class="card"><h2>Chronomètre</h2><div class="timer" id="timer">00:00</div><div class="grid"><div><label>Durée (minutes)</label><input id="minutes" type="number" min="1" value="3"></div><div><label>Temps écoulé</label><div class="muted" id="timerStatus">Prêt</div></div></div><div class="actions"><button id="startTimer">Démarrer</button><button class="secondary" id="pauseTimer">Pause</button><button class="secondary" id="resetTimer">Réinitialiser</button></div></div>
+<div class="card"><h2>Improvisations du match</h2><div class="grid"><div><label>Numéro</label><input id="improNum" type="number" min="1" value="1"></div><div><label>Nature</label><select id="improNature"><option>Mixte</option><option>Comparée</option></select></div><div><label>Type</label><select id="improType"><option>Catégorie</option><option>Libre</option><option>Fusillade</option><option>Comparée au carré</option></select></div><div><label>Thème / catégorie</label><input id="improTheme" placeholder="Thème"></div><div><label>Durée</label><input id="improDuration" placeholder="3 min"></div><div><label>Gagnant</label><select id="improWinner"><option value="">À déterminer</option><option value="A">Équipe A</option><option value="B">Équipe B</option><option value="Nul">Égalité</option></select></div></div><div class="actions"><button id="addImpro">Ajouter l'impro</button></div><div id="improList"></div></div>
+<div class="card"><h2>Étoiles</h2><div class="grid"><div><label>Étoile équipe A</label><input id="starA" placeholder="Nom du joueur"></div><div><label>Étoile équipe B</label><input id="starB" placeholder="Nom du joueur"></div><div class="full"><label>Étoile du match</label><input id="starMatch" placeholder="Nom du joueur"></div></div></div>
+<div class="card"><h2>Notes générales</h2><textarea id="matchNotes" placeholder="Observations, faits marquants, commentaires…"></textarea><div class="actions"><button id="saveMatch2" class="secondary">Enregistrer les changements</button><button id="exportCurrent">Exporter ce match (JSON)</button></div></div>
+</section>
+<section id="pacing">
+<div class="card"><h2>Générateur de pacing</h2><p class="muted">Répartition cible : mixtes = 60 % catégories / 40 % libres ; comparées = 40 % catégories / 60 % libres. Les quantités sont arrondies au nombre entier le plus proche.</p>
+<div class="grid"><div><label>Nombre d'improvisations</label><input id="paceCount" type="number" min="2" max="40" value="11"></div><div><label>Première impro</label><select id="firstType"><option value="fusillade">Fusillade (type au choix)</option><option value="square">Comparée au carré</option></select></div><div><label>Nature de départ</label><select id="startNature"><option>Mixte</option><option>Comparée</option></select></div><div><label>Durée habituelle</label><input id="paceDuration" value="3 min"></div></div>
+<div class="actions"><button id="generatePace">Générer le pacing</button><button class="secondary" id="sendPace">Ajouter au match</button></div><div id="paceStats" class="stats" style="margin-top:12px"></div><div id="paceList"></div><p class="muted">Les libres et catégories sont dispersées : maximum deux de même type à la suite. Le générateur tente aussi d'alterner les natures.</p></div>
+<div class="card"><h2>Banque de catégories</h2><p class="muted">Tu peux modifier cette liste. Une catégorie peut être choisie pour chaque impro de catégorie.</p><textarea id="categoryBank">Personnage imposé
+Ambiance musicale
+Retour de personnage
+À la manière sitcom
+Goofy contre dramatique
+Vidéo-clip
+Gladiateur
+Spotted
+Réplique de l'équipe
+Parodie de film
+Quick-change
+Accessoire imposé
+Au pied de la lettre
+Conférence de presse
+Débat
+Fin alternative
+Huis clos
+Fusillade groupée
+Caméléon
+Déjà vu</textarea><div class="actions"><button id="saveCategories">Enregistrer la banque</button></div></div>
+</section>
+<section id="penalties">
+<div class="card"><h2>Ajouter une pénalité</h2><div class="grid"><div><label>Équipe</label><select id="penTeam"><option value="A">Équipe A</option><option value="B">Équipe B</option></select></div><div><label>Joueur (facultatif)</label><input id="penPlayer" placeholder="Nom"></div><div class="full"><label>Pénalité</label><input id="penName" placeholder="Ex. accessoire non réglementaire"></div><div><label>Gravité</label><select id="penSeverity"><option>Mineure</option><option>Majeure</option></select></div><div><label>Improvisation no</label><input id="penImpro" type="number" min="1" placeholder="Facultatif"></div><div class="full"><label>Note</label><input id="penNote" placeholder="Détail facultatif"></div></div><div class="actions"><button id="addPenalty">Ajouter la pénalité</button></div></div>
+<div class="card"><h2>Pénalités consignées</h2><div id="penaltyList" class="empty">Aucune pénalité.</div></div>
+</section>
+<section id="archive">
+<div class="card"><h2>Matchs archivés</h2><div class="actions"><button id="archiveCurrent">Archiver le match actuel</button><button class="secondary" id="exportAll">Exporter toutes les archives (JSON)</button></div><div id="archiveList"></div></div>
+<div class="card"><h2>Sauvegarde</h2><p class="muted">Les données sont enregistrées dans le stockage local de ce navigateur. Exporte régulièrement tes archives pour ne pas perdre tes matchs si tu changes de téléphone ou de navigateur.</p><div class="actions"><button class="secondary" id="backupAll">Télécharger une sauvegarde JSON</button><label class="secondary" style="padding:10px;border-radius:9px;cursor:pointer">Importer une sauvegarde<input id="importFile" type="file" accept=".json,application/json" style="display:none"></label></div></div>
+</section>
+<script src="app.js"></script>
+</body></html>
